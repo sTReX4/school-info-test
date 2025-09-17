@@ -50,6 +50,9 @@ $daily_forecasts = processForecastData($forecast_data);
     <a href="dashboard.php" class="back-button">
         <i class="fas fa-arrow-left"></i> Back to Dashboard
     </a>
+    <a href="announcement.php" class="announcements-button">
+        <i class="fas fa-bullhorn"></i> Announcements
+    </a>
     
     <form method="POST" style="display: inline;">
         <button type="submit" name="logout" class="logout-button">
