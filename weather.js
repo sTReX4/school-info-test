@@ -50,26 +50,70 @@ function addWeatherAnimations() {
 
 function addForecastInteractions() {
     const forecastDays = document.querySelectorAll('.forecast-day');
+    const backBtn = document.querySelector('.back-to-current');
+    const showingLabel = document.querySelector('.showing-label');
     
-    forecastDays.forEach(day => {
-        day.addEventListener('click', function() {
+    console.log('Found forecast days:', forecastDays.length);
+    console.log('Found back button:', !!backBtn);
+    console.log('Found showing label:', !!showingLabel);
+    
+    forecastDays.forEach((day, index) => {
+        console.log(`Setting up click handler for day ${index}`);
+        day.addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log('Day clicked:', this.getAttribute('data-dayname'));
+            
             // Add visual feedback for click
             this.style.transform = 'scale(0.95)';
             setTimeout(() => {
                 this.style.transform = 'translateY(-5px)';
             }, 150);
-            
-            // You can add more detailed forecast view here
-            showForecastDetails(this);
+
+            // Update main panel with this day's forecast
+            updateMainWeatherFromForecast(this);
+
+            // Highlight selection
+            document.querySelectorAll('.forecast-day.selected').forEach(d => d.classList.remove('selected'));
+            this.classList.add('selected');
+
+            // UI state: show back button, update label
+            if (backBtn) {
+                backBtn.style.display = 'inline-block';
+                console.log('Showing back button');
+            }
+            if (showingLabel) {
+                showingLabel.textContent = this.getAttribute('data-dayname');
+                showingLabel.setAttribute('data-mode', 'forecast');
+                console.log('Updated showing label to:', this.getAttribute('data-dayname'));
+            }
         });
     });
+
+    if (backBtn) {
+        backBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log('Back to current clicked');
+            restoreCurrentWeather();
+            // Clear selection and hide button
+            document.querySelectorAll('.forecast-day.selected').forEach(d => d.classList.remove('selected'));
+            backBtn.style.display = 'none';
+            if (showingLabel) {
+                showingLabel.textContent = 'Now';
+                showingLabel.setAttribute('data-mode', 'current');
+            }
+        });
+    }
 }
 
 function showForecastDetails(forecastElement) {
     // Extract forecast data from the element
     const dayName = forecastElement.querySelector('.forecast-day-name').textContent;
     const temperature = forecastElement.querySelector('.forecast-temp').textContent;
-    const icon = forecastElement.querySelector('.forecast-icon i').className;
+    const iconImg = forecastElement.querySelector('.forecast-icon img');
+    const iconI = forecastElement.querySelector('.forecast-icon i');
+    const iconMarkup = iconImg
+        ? `<img src="${iconImg.src}" alt="icon" style="width:16px;height:16px;" />`
+        : (iconI ? `<i class="${iconI.className}"></i>` : '');
     
     // Create a simple tooltip or modal (you can enhance this)
     const tooltip = document.createElement('div');
@@ -78,7 +122,7 @@ function showForecastDetails(forecastElement) {
         <div class="tooltip-content">
             <h4>${dayName}</h4>
             <p>Temperature: ${temperature}</p>
-            <i class="${icon}"></i>
+            ${iconMarkup}
         </div>
     `;
     
@@ -117,6 +161,75 @@ function showForecastDetails(forecastElement) {
             }
         }, 300);
     }, 3000);
+}
+
+function updateMainWeatherFromForecast(el) {
+    const temp = el.getAttribute('data-temp');
+    const desc = el.getAttribute('data-desc');
+    const icon = el.getAttribute('data-icon');
+    const wind = el.getAttribute('data-windkmh');
+    const humidity = el.getAttribute('data-humidity');
+
+    console.log('Updating weather with:', { temp, desc, icon, wind, humidity });
+
+    const tempEl = document.querySelector('.weather-info h1');
+    const descEl = document.querySelector('.weather-info p');
+    const iconEl = document.querySelector('.weather-icon img');
+    const windEl = document.querySelector('.weather-details div:nth-child(1)');
+    const humidityEl = document.querySelector('.weather-details div:nth-child(2)');
+
+    console.log('Found elements:', { tempEl: !!tempEl, descEl: !!descEl, iconEl: !!iconEl, windEl: !!windEl, humidityEl: !!humidityEl });
+
+    if (tempEl) {
+        tempEl.textContent = `${temp}°c`;
+        console.log('Updated temp to:', tempEl.textContent);
+    }
+    if (descEl) {
+        descEl.textContent = desc;
+        console.log('Updated desc to:', descEl.textContent);
+    }
+    if (iconEl) {
+        iconEl.src = `https://openweathermap.org/img/wn/${icon}@4x.png`;
+        console.log('Updated icon to:', iconEl.src);
+    }
+    if (windEl) {
+        windEl.innerHTML = `<strong>Wind:</strong> ${wind} kmph`;
+        console.log('Updated wind to:', windEl.innerHTML);
+    }
+    if (humidityEl) {
+        humidityEl.innerHTML = `<strong>Humidity:</strong> ${humidity}%`;
+        console.log('Updated humidity to:', humidityEl.innerHTML);
+    }
+}
+
+// Cache the initial current values to allow restoring
+const __initialWeatherCache = (() => {
+    const tempEl = document.querySelector('.weather-info h1');
+    const descEl = document.querySelector('.weather-info p');
+    const iconEl = document.querySelector('.weather-icon img');
+    const windEl = document.querySelector('.weather-details div:nth-child(1)');
+    const humidityEl = document.querySelector('.weather-details div:nth-child(2)');
+    return tempEl && descEl && iconEl && windEl && humidityEl ? {
+        temp: tempEl.textContent.replace(/[^0-9\-]+/g, ''),
+        desc: descEl.textContent,
+        iconSrc: iconEl.src,
+        windText: windEl.innerHTML,
+        humidityText: humidityEl.innerHTML,
+    } : null;
+})();
+
+function restoreCurrentWeather() {
+    if (!__initialWeatherCache) return;
+    const tempEl = document.querySelector('.weather-info h1');
+    const descEl = document.querySelector('.weather-info p');
+    const iconEl = document.querySelector('.weather-icon img');
+    const windEl = document.querySelector('.weather-details div:nth-child(1)');
+    const humidityEl = document.querySelector('.weather-details div:nth-child(2)');
+    if (tempEl) tempEl.textContent = `${__initialWeatherCache.temp}°c`;
+    if (descEl) descEl.textContent = __initialWeatherCache.desc;
+    if (iconEl) iconEl.src = __initialWeatherCache.iconSrc;
+    if (windEl) windEl.innerHTML = __initialWeatherCache.windText;
+    if (humidityEl) humidityEl.innerHTML = __initialWeatherCache.humidityText;
 }
 
 function refreshWeatherData() {

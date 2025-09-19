@@ -50,9 +50,6 @@ $daily_forecasts = processForecastData($forecast_data);
     <a href="dashboard.php" class="back-button">
         <i class="fas fa-arrow-left"></i> Back to Dashboard
     </a>
-    <a href="announcement.php" class="announcements-button">
-        <i class="fas fa-bullhorn"></i> Announcements
-    </a>
     
     <form method="POST" style="display: inline;">
         <button type="submit" name="logout" class="logout-button">
@@ -69,29 +66,40 @@ $daily_forecasts = processForecastData($forecast_data);
             <div class="current-weather">
                 <div class="weather-main">
                     <div class="weather-icon">
-                        <i class="<?php echo getWeatherIconClass($current_weather['weather'][0]['icon']); ?>"></i>
+                        <img src="<?php echo getWeatherIconUrl($current_weather['weather'][0]['icon'], '4x'); ?>" alt="icon" width="80" height="80" />
                     </div>
                     <div class="weather-info">
                         <h1><?php echo round($current_weather['main']['temp']); ?>°c</h1>
                         <p><?php echo htmlspecialchars($current_weather['weather'][0]['description']); ?></p>
+                        <div class="showing-label" data-mode="current">Now</div>
                     </div>
                 </div>
                 
                 <div class="weather-details">
                     <div><strong>Wind:</strong> <?php echo round($current_weather['wind']['speed'] * 3.6); ?> kmph</div>
-                    <div><strong>Precip:</strong> <?php echo isset($current_weather['rain']['1h']) ? $current_weather['rain']['1h'] : '0'; ?> mm</div>
-                    <div><strong>Pressure:</strong> <?php echo $current_weather['main']['pressure']; ?> mb</div>
+                    <div><strong>Humidity:</strong> <?php echo isset($current_weather['main']['humidity']) ? (int)$current_weather['main']['humidity'] : 0; ?>%</div>
                 </div>
+            </div>
+            
+            <div style="text-align:center; padding: 0 20px 10px 20px;">
+                <button type="button" class="back-to-current" style="display:none; background: rgba(255,255,255,0.2); color:#000; border:none; padding:6px 12px; border-radius:16px; cursor:pointer;">Back to Today</button>
             </div>
             
             <?php if (!empty($daily_forecasts)): ?>
                 <div class="forecast">
                     <div class="forecast-grid">
                         <?php foreach ($daily_forecasts as $forecast): ?>
-                            <div class="forecast-day">
-                                <div class="forecast-day-name"><?php echo getDayName($forecast['dt']); ?></div>
+                            <div class="forecast-day"
+                                data-temp="<?php echo round($forecast['main']['temp']); ?>"
+                                data-desc="<?php echo htmlspecialchars($forecast['weather'][0]['description']); ?>"
+                                data-icon="<?php echo htmlspecialchars($forecast['weather'][0]['icon']); ?>"
+                                data-windkmh="<?php echo isset($forecast['wind']['speed']) ? round($forecast['wind']['speed'] * 3.6) : 0; ?>"
+                                data-humidity="<?php echo isset($forecast['main']['humidity']) ? (int)$forecast['main']['humidity'] : 0; ?>"
+                                data-dayname="<?php echo getDayName($forecast['dt'], $forecast['_tz'] ?? 0); ?>"
+                            >
+                                <div class="forecast-day-name"><?php echo getDayName($forecast['dt'], $forecast['_tz'] ?? 0); ?></div>
                                 <div class="forecast-icon">
-                                    <i class="<?php echo getWeatherIconClass($forecast['weather'][0]['icon']); ?>"></i>
+                                    <img src="<?php echo getWeatherIconUrl($forecast['weather'][0]['icon']); ?>" alt="icon" width="36" height="36" />
                                 </div>
                                 <div class="forecast-temp"><?php echo round($forecast['main']['temp']); ?> °c</div>
                             </div>
@@ -110,6 +118,6 @@ $daily_forecasts = processForecastData($forecast_data);
         <?php endif; ?>
     </div>
     
-    <script src="weather.js"></script>
+    <script src="weather.js?v=<?php echo filemtime('weather.js'); ?>"></script>
 </body>
 </html>

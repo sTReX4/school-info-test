@@ -4,7 +4,7 @@ body {
     margin: 0;
     padding: 0;
     font-family: 'Arial', sans-serif;
-    background: linear-gradient(135deg, #87CEEB 0%, #98D8E8 100%);
+    background: linear-gradient(135deg, #ffffff 0%, #80989e 100%);
     min-height: 100vh;
     display: flex;
     align-items: center;
@@ -33,11 +33,11 @@ body::before {
     z-index: 10;
     width: 90%;
     max-width: 500px;
-    background: #1e3a8a;
+    background: #dbdbdb;
     border-radius: 20px;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
     overflow: hidden;
-    color: white;
+    color: rgb(0, 0, 0);
 }
 
 .weather-header {
@@ -85,6 +85,13 @@ body::before {
     text-transform: capitalize;
 }
 
+.showing-label {
+    font-size: 0.8em;
+    opacity: 0.7;
+    margin-top: 5px;
+    font-weight: 500;
+}
+
 .weather-details {
     text-align: right;
     font-size: 0.9em;
@@ -118,6 +125,11 @@ body::before {
     background: rgba(255, 255, 255, 0.1);
     transform: translateY(-2px);
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.forecast-day.selected {
+    outline: 2px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.12);
 }
 
 .forecast-day-name {
@@ -161,7 +173,7 @@ body::before {
     background: rgba(255, 255, 255, 0.3);
     transform: translateY(-2px);
     text-decoration: none;
-    color: white;
+    color: rgb(0, 0, 0);
 }
 
 .logout-button {
@@ -187,30 +199,6 @@ body::before {
     transform: translateY(-2px);
 }
 
-/* Announcements button (top-left, next to back) */
-.announcements-button {
-    position: absolute;
-    top: 20px;
-    left: 180px;
-    background: rgba(59, 130, 246, 0.8);
-    color: white;
-    border: none;
-    padding: 10px 15px;
-    border-radius: 25px;
-    cursor: pointer;
-    font-size: 14px;
-    transition: all 0.3s ease;
-    z-index: 20;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.announcements-button:hover {
-    background: rgba(59, 130, 246, 1);
-    transform: translateY(-2px);
-}
 
 .error-message {
     text-align: center;

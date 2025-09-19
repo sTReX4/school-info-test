@@ -12,8 +12,8 @@ define('DEFAULT_CITY', 'San Pedro, Laguna');
 define('WEATHER_UNITS', 'metric');
 
 // API endpoints
-define('CURRENT_WEATHER_URL', 'http://api.openweathermap.org/data/2.5/weather');
-define('FORECAST_URL', 'http://api.openweathermap.org/data/2.5/forecast');
+define('CURRENT_WEATHER_URL', 'https://api.openweathermap.org/data/2.5/weather');
+define('FORECAST_URL', 'https://api.openweathermap.org/data/2.5/forecast');
 
 // Cache settings (in seconds)
 define('WEATHER_CACHE_TIME', 600); // 10 minutes
@@ -90,8 +90,8 @@ function getWeatherIconClass($weather_code) {
 }
 
 // Function to format day name
-function getDayName($timestamp) {
-    return date('D', $timestamp);
+function getDayName($timestamp, $tzOffset = 0) {
+    return date('D', $timestamp + $tzOffset);
 }
 
 // Function to process forecast data for 5 days
@@ -102,12 +102,14 @@ function processForecastData($forecast_data) {
     
     $daily_forecasts = [];
     $processed_days = [];
+    $tzOffset = isset($forecast_data['city']['timezone']) ? (int)$forecast_data['city']['timezone'] : 0;
     
     foreach ($forecast_data['list'] as $forecast) {
-        $date = date('Y-m-d', $forecast['dt']);
+        $localTs = $forecast['dt'] + $tzOffset;
+        $date = date('Y-m-d', $localTs);
         
-        // Only take one forecast per day (around noon if available)
-        if (!isset($processed_days[$date]) && date('H', $forecast['dt']) >= 12) {
+        // Only take one forecast per day (around local noon if available)
+        if (!isset($processed_days[$date]) && (int)date('H', $localTs) >= 12) {
             $daily_forecasts[] = $forecast;
             $processed_days[$date] = true;
             
@@ -117,6 +119,30 @@ function processForecastData($forecast_data) {
         }
     }
     
+    // Fallback: ensure 5 days by filling earliest slot for remaining days
+    if (count($daily_forecasts) < 5) {
+        $byDay = [];
+        foreach ($forecast_data['list'] as $f) {
+            $lt = $f['dt'] + $tzOffset;
+            $d = date('Y-m-d', $lt);
+            if (!isset($byDay[$d])) $byDay[$d] = $f;
+        }
+        foreach ($byDay as $d => $f) {
+            if (!isset($processed_days[$d])) {
+                $daily_forecasts[] = $f;
+                if (count($daily_forecasts) >= 5) break;
+            }
+        }
+    }
+    
+    // Attach timezone for downstream formatting
+    foreach ($daily_forecasts as &$f) $f['_tz'] = $tzOffset;
     return $daily_forecasts;
+}
+
+// Function to get official OpenWeatherMap icon URL
+function getWeatherIconUrl($iconCode, $size = '2x') {
+    $suffix = $size === '4x' ? '@4x' : '@2x';
+    return "https://openweathermap.org/img/wn/{$iconCode}{$suffix}.png";
 }
 ?>

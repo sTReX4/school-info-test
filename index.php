@@ -40,7 +40,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $_SESSION['studentname'] = $result['user']['studentname'];
                 $_SESSION['email'] = $result['user']['email'];
                 $_SESSION['registry_date'] = $result['user']['registry_date'];
-                header("Location: weather.php");
+                header("Location: announcements.php");
                 exit();
             }
         }
