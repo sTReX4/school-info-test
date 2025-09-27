@@ -98,8 +98,10 @@ function addForecastInteractions() {
             document.querySelectorAll('.forecast-day.selected').forEach(d => d.classList.remove('selected'));
             backBtn.style.display = 'none';
             if (showingLabel) {
-                showingLabel.textContent = 'Now';
-                showingLabel.setAttribute('data-mode', 'current');
+                // Get today's name
+                const today = new Date().toLocaleDateString('en-US', { weekday: 'short' });
+                showingLabel.textContent = today;
+                showingLabel.setAttribute('data-mode', 'forecast');
             }
         });
     }
